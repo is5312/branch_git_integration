@@ -1,0 +1,51 @@
+# Test profile configuration
+# Uses shorter timeouts and smaller cache for faster test execution
+
+server:
+  port: 0  # Random port for integration tests
+
+spring:
+  application:
+    name: github-integration-test
+  threads:
+    virtual:
+      enabled: true
+
+logging:
+  level:
+    root: WARN
+    com.branch.integration.github: INFO
+
+github:
+  api:
+    retry:
+      max-attempts: 2  # Fewer retries for tests
+      delay: 500
+      multiplier: 2.0
+    timeout:
+      seconds: 5  # Shorter timeout for tests
+    max-response-size-bytes: 10485760
+
+cache:
+  user-data:
+    ttl: 1  # 1 minute TTL for tests
+    max-size: 100
+
+# Rate Limiting Configuration for Tests
+rate-limit:
+  requests-per-minute: 100  # Higher limit for tests
+  window-size-seconds: 60
+  timeout-duration-seconds: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: metrics,health
+  metrics:
+    export:
+      otlp:
+        enabled: false  # Disable OTLP export in tests
+    tags:
+      application: ${spring.application.name}
+
